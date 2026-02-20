@@ -1,1 +1,583 @@
-<!DOCTYPE html><html><head><title>vstokke</title></head><body><h1>Hello</h1></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>vStokke — Indie Game Developer</title>
+    <meta name="description" content="Solo indie game developer. Creator of Stellar Vanguard, a roguelike bullet-hell shooter with weapon evolution.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+        :root {
+            --void: #060a12;
+            --deep: #0b1120;
+            --panel: #0f1729;
+            --border: #1a2744;
+            --border-glow: #1e3a5f;
+            --text: #c8d6e5;
+            --text-dim: #5a6e85;
+            --text-bright: #e8f0f8;
+            --cyan: #00c8ff;
+            --cyan-dim: #0088aa;
+            --amber: #ff6b2e;
+            --amber-dim: #a8431a;
+            --font-display: 'Chakra Petch', sans-serif;
+            --font-mono: 'IBM Plex Mono', monospace;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--void);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-weight: 300;
+            font-size: 15px;
+            line-height: 1.7;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── Starfield ── */
+        .stars, .stars-mid, .stars-far {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .stars {
+            background-image:
+                radial-gradient(1px 1px at 120px 40px, #ffffff44, transparent),
+                radial-gradient(1px 1px at 300px 120px, #ffffff33, transparent),
+                radial-gradient(1px 1px at 480px 200px, #ffffff22, transparent),
+                radial-gradient(1px 1px at 80px 280px, #ffffff44, transparent),
+                radial-gradient(1px 1px at 620px 60px, #ffffff33, transparent),
+                radial-gradient(1px 1px at 200px 350px, #ffffff22, transparent),
+                radial-gradient(1px 1px at 520px 320px, #ffffff44, transparent),
+                radial-gradient(1.5px 1.5px at 700px 180px, var(--cyan), transparent),
+                radial-gradient(1px 1px at 50px 450px, #ffffff33, transparent),
+                radial-gradient(1px 1px at 400px 400px, #ffffff22, transparent),
+                radial-gradient(1px 1px at 750px 350px, #ffffff44, transparent),
+                radial-gradient(1px 1px at 150px 500px, #ffffff33, transparent),
+                radial-gradient(1.5px 1.5px at 350px 520px, var(--cyan), transparent),
+                radial-gradient(1px 1px at 600px 480px, #ffffff22, transparent),
+                radial-gradient(1px 1px at 800px 500px, #ffffff44, transparent),
+                radial-gradient(1px 1px at 250px 580px, #ffffff33, transparent);
+            background-size: 850px 600px;
+            animation: drift 90s linear infinite;
+        }
+
+        .stars-mid {
+            background-image:
+                radial-gradient(1px 1px at 160px 90px, #ffffff22, transparent),
+                radial-gradient(1px 1px at 380px 220px, #ffffff1a, transparent),
+                radial-gradient(1px 1px at 540px 140px, #ffffff22, transparent),
+                radial-gradient(1px 1px at 100px 380px, #ffffff1a, transparent),
+                radial-gradient(1px 1px at 660px 300px, #ffffff22, transparent),
+                radial-gradient(1px 1px at 240px 420px, #ffffff1a, transparent),
+                radial-gradient(1px 1px at 440px 480px, #ffffff22, transparent),
+                radial-gradient(1px 1px at 780px 100px, #ffffff1a, transparent);
+            background-size: 900px 550px;
+            animation: drift 140s linear infinite reverse;
+            opacity: 0.6;
+        }
+
+        .stars-far {
+            background-image:
+                radial-gradient(1px 1px at 90px 60px, #ffffff11, transparent),
+                radial-gradient(1px 1px at 450px 180px, #ffffff0f, transparent),
+                radial-gradient(1px 1px at 280px 300px, #ffffff11, transparent),
+                radial-gradient(1px 1px at 700px 250px, #ffffff0f, transparent),
+                radial-gradient(1px 1px at 180px 420px, #ffffff11, transparent),
+                radial-gradient(1px 1px at 560px 380px, #ffffff0f, transparent);
+            background-size: 950px 500px;
+            animation: drift 200s linear infinite;
+            opacity: 0.4;
+        }
+
+        @keyframes drift {
+            from { transform: translateY(0); }
+            to { transform: translateY(-600px); }
+        }
+
+        /* ── Layout ── */
+        .page { position: relative; z-index: 1; }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ── Header ── */
+        header {
+            padding: 80px 0 60px;
+            text-align: center;
+        }
+
+        .callsign {
+            font-family: var(--font-display);
+            font-size: clamp(2.4rem, 6vw, 3.6rem);
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-bright);
+            margin-bottom: 8px;
+            text-shadow: 0 0 40px rgba(0, 200, 255, 0.15);
+        }
+
+        .callsign span {
+            color: var(--cyan);
+        }
+
+        .tagline {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 400;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .divider {
+            width: 60px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--cyan-dim), transparent);
+            margin: 40px auto;
+        }
+
+        /* ── Game Card ── */
+        .game-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 48px;
+            transition: border-color 0.4s ease;
+        }
+
+        .game-card:hover {
+            border-color: var(--border-glow);
+        }
+
+        .card-header {
+            padding: 28px 32px 0;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .card-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--cyan-dim);
+        }
+
+        .card-status {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--amber);
+        }
+
+        .card-status::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--amber);
+            border-radius: 50%;
+            margin-right: 6px;
+            vertical-align: middle;
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .game-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.6rem, 4vw, 2.2rem);
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-bright);
+            padding: 16px 32px 0;
+        }
+
+        .game-subtitle {
+            font-size: 13px;
+            color: var(--text-dim);
+            padding: 4px 32px 0;
+            letter-spacing: 0.02em;
+        }
+
+        .game-lore {
+            padding: 20px 32px;
+            font-size: 14px;
+            font-style: italic;
+            color: var(--text);
+            opacity: 0.8;
+            line-height: 1.8;
+            border-left: 2px solid var(--amber-dim);
+            margin: 20px 32px;
+            padding: 0 0 0 16px;
+        }
+
+        .game-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1px;
+            background: var(--border);
+            margin: 0;
+        }
+
+        .feature {
+            background: var(--panel);
+            padding: 16px 20px;
+            font-size: 12px;
+            letter-spacing: 0.08em;
+        }
+
+        .feature-label {
+            font-family: var(--font-display);
+            font-weight: 600;
+            color: var(--text-bright);
+            font-size: 13px;
+            margin-bottom: 2px;
+        }
+
+        .feature-desc {
+            color: var(--text-dim);
+            font-size: 11px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 1px;
+            background: var(--border);
+            border-top: 1px solid var(--border);
+        }
+
+        .card-actions a {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 18px 24px;
+            background: var(--panel);
+            font-family: var(--font-display);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: var(--text);
+            transition: all 0.3s ease;
+        }
+
+        .card-actions a:hover {
+            color: var(--text-bright);
+            background: var(--deep);
+        }
+
+        .card-actions a.primary {
+            color: var(--cyan);
+        }
+
+        .card-actions a.primary:hover {
+            background: rgba(0, 200, 255, 0.06);
+            text-shadow: 0 0 20px rgba(0, 200, 255, 0.3);
+        }
+
+        .card-actions a svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        /* ── Links section ── */
+        .links {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            padding: 20px 0 60px;
+            flex-wrap: wrap;
+        }
+
+        .links a {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 400;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .links a:hover {
+            color: var(--cyan);
+        }
+
+        .links a svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        /* ── Footer / Privacy ── */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 40px 0;
+            text-align: center;
+        }
+
+        .footer-text {
+            font-size: 11px;
+            color: var(--text-dim);
+            letter-spacing: 0.08em;
+        }
+
+        .footer-text a {
+            color: var(--text-dim);
+            text-decoration: none;
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .footer-text a:hover {
+            color: var(--cyan);
+            border-color: var(--cyan-dim);
+        }
+
+        /* ── Privacy Policy ── */
+        .privacy {
+            padding: 60px 0;
+            display: none;
+        }
+
+        .privacy:target {
+            display: block;
+        }
+
+        .privacy h2 {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-bright);
+            margin-bottom: 24px;
+        }
+
+        .privacy h3 {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            color: var(--text-bright);
+            margin: 28px 0 12px;
+        }
+
+        .privacy p, .privacy li {
+            font-size: 13px;
+            color: var(--text);
+            margin-bottom: 12px;
+        }
+
+        .privacy ul {
+            padding-left: 20px;
+        }
+
+        .privacy a {
+            color: var(--cyan);
+            text-decoration: none;
+            border-bottom: 1px solid var(--cyan-dim);
+        }
+
+        .privacy a:hover {
+            border-color: var(--cyan);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 24px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover { color: var(--cyan); }
+
+        /* ── Responsive ── */
+        @media (max-width: 540px) {
+            header { padding: 48px 0 40px; }
+            .card-header { padding: 20px 20px 0; }
+            .game-title { padding: 12px 20px 0; }
+            .game-subtitle { padding: 4px 20px 0; }
+            .game-lore { margin: 16px 20px; }
+            .feature { padding: 12px 16px; }
+            .game-features { grid-template-columns: 1fr 1fr; }
+            .card-actions { flex-direction: column; }
+            .card-actions a { padding: 14px 20px; }
+            .links { gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="stars"></div>
+<div class="stars-mid"></div>
+<div class="stars-far"></div>
+
+<div class="page">
+    <div class="container">
+
+        <header>
+            <div class="callsign"><span>v</span>Stokke</div>
+            <div class="tagline">Indie Game Developer</div>
+        </header>
+
+        <div class="divider"></div>
+
+        <!-- Stellar Vanguard -->
+        <div class="game-card">
+            <div class="card-header">
+                <span class="card-label">Featured Project</span>
+                <span class="card-status">In Development</span>
+            </div>
+            <div class="game-title">Stellar Vanguard</div>
+            <div class="game-subtitle">Roguelike bullet-hell shooter &middot; Godot Engine</div>
+            <div class="game-lore">
+                The frontier is burning. From the Crimson Nebula to the Obsidian Reach, hostile forces are tearing through colonial space. Command sent one ship. Yours.
+            </div>
+            <div class="game-features">
+                <div class="feature">
+                    <div class="feature-label">Bullet Hell</div>
+                    <div class="feature-desc">Endless waves, boss fights every 5 waves</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-label">Weapon Evolution</div>
+                    <div class="feature-desc">Fuse maxed weapons into evolved forms</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-label">10 Ships</div>
+                    <div class="feature-desc">Unique loadouts and playstyles</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-label">Cybernetics</div>
+                    <div class="feature-desc">26 permanent implants across 3 tiers</div>
+                </div>
+            </div>
+            <div class="card-actions">
+                <a href="https://vstokke.github.io/stellar-vanguard/" class="primary">
+                    <svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg>
+                    Game Page
+                </a>
+                <a href="https://play.google.com/store/apps/details?id=com.vstokke.stellarvanguard">
+                    <svg viewBox="0 0 24 24"><path d="M3 20.5v-17c0-.59.34-1.11.84-1.35L13.69 12l-9.85 9.85c-.5-.24-.84-.76-.84-1.35zm13.81-5.38L6.05 21.34l8.49-8.49 2.27 2.27zm.91-.91L19.59 12l-1.87-2.21-2.27 2.27 2.27 2.15zM6.05 2.66l10.76 6.22-2.27 2.27-8.49-8.49z"/></svg>
+                    Google Play
+                </a>
+            </div>
+        </div>
+
+        <div class="links">
+            <a href="https://github.com/ovestokke">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+                GitHub
+            </a>
+            <a href="mailto:stellarvanguardsupport@vstokke.com">
+                <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                Contact
+            </a>
+            <a href="#privacy">
+                <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+                Privacy
+            </a>
+        </div>
+
+        <!-- Privacy Policy (shown on #privacy) -->
+        <section class="privacy" id="privacy">
+            <h2>Privacy Policy</h2>
+            <p><strong>Effective Date: February 2, 2026</strong></p>
+            <p>This privacy policy describes how Stellar Vanguard ("the Game"), developed by vStokke ("we", "us", or "our"), handles information when you use our mobile application.</p>
+
+            <h3>Information We Collect</h3>
+            <p><strong>We do not directly collect, store, or transmit any personal information from our users.</strong> However, the Game integrates third-party services that may collect certain data as described below.</p>
+
+            <h3>Locally Stored Data</h3>
+            <p>Game save data (progress, settings, and pilot profiles) is stored locally on your device in encrypted form. This data is never transmitted to us or any third party.</p>
+
+            <h3>Data Collected by Third-Party Services</h3>
+
+            <p><strong>Google AdMob (Ad Serving)</strong></p>
+            <p>The Game displays interstitial and rewarded advertisements through Google AdMob. AdMob may collect:</p>
+            <ul>
+                <li>Advertising ID (Android Ad ID)</li>
+                <li>Device information (device model, OS version, screen size)</li>
+                <li>IP address (for approximate location and ad fraud prevention)</li>
+                <li>App usage data and ad interaction data</li>
+                <li>Crash and performance diagnostics</li>
+            </ul>
+
+            <p><strong>Google Play Billing (In-App Purchases)</strong></p>
+            <p>The Game offers in-app purchases (such as removing ads) through Google Play Billing. Google processes all purchase transactions. Google may collect:</p>
+            <ul>
+                <li>Purchase and transaction history related to the Game</li>
+                <li>Google account information necessary to process transactions</li>
+            </ul>
+            <p>We do not have access to your payment details. All payment processing is handled entirely by Google Play.</p>
+
+            <h3>Third-Party Services</h3>
+            <ul>
+                <li><strong>Google AdMob</strong>: <a href="https://policies.google.com/privacy">Google Privacy Policy</a></li>
+                <li><strong>Google Play Billing</strong>: <a href="https://play.google.com/intl/en_us/about/play-terms/">Google Play Terms of Service</a></li>
+            </ul>
+
+            <h3>Data Retention</h3>
+            <p>Since we do not collect personal data, we do not retain any user data on our servers. Local game save data remains on your device until you uninstall the Game or manually clear the app data.</p>
+
+            <h3>Children's Privacy</h3>
+            <p>The Game is not directed at children under the age of 13. We do not knowingly collect personal information from children under 13.</p>
+
+            <h3>Contact</h3>
+            <p>If you have questions about this privacy policy, please contact us at <a href="mailto:stellarvanguardsupport@vstokke.com">stellarvanguardsupport@vstokke.com</a></p>
+
+            <a href="#" class="back-link">&larr; Back to top</a>
+        </section>
+
+    </div>
+
+    <footer>
+        <div class="container">
+            <p class="footer-text">&copy; 2026 vStokke &middot; <a href="#privacy">Privacy Policy</a></p>
+        </div>
+    </footer>
+</div>
+
+</body>
+</html>
